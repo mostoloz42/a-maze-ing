@@ -11,7 +11,8 @@ def printmaze(matrix: str) -> None:
     for i in (matrix_list):
         line_list: list[str] = list(i)
         print("██", end="")
-        for 
+        for j in line_list:
+            if j ==
 
 
 if __name__ == "__main__":
