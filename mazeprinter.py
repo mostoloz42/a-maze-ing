@@ -4,15 +4,34 @@
 # de momento lo voy a hacer como si recibieramos el laberinto en hexadecimal (como el maze prueba)
 def printmaze(matrix: str) -> None:
     matrix_list = matrix.split("\n")
-    for l in range(len(matrix_list[0])):
+    for l in range(len(matrix_list[0]) * 2 +1):
         print("██", end="")
     print("")
 
     for i in (matrix_list):
         line_list: list[str] = list(i)
         print("██", end="")
+
         for j in line_list:
-            if j ==
+            print("  ", end="")
+            if (j in ["2", "3", "6", "7", "a", "b", "e", "f"]):
+                print("██", end="")
+            else:
+                print("  ", end="")
+        print("")
+
+        print("██", end="")
+        for k in line_list:
+            print("  ", end="")
+            if (k in ["4", "5", "6", "7", "c", "d", "e", "f"]):
+                print("██", end="")
+            else:
+                print("  ", end="")
+        print("")
+
+    for l in range(len(matrix_list[0]) * 2 +1):
+        print("██", end="")
+
 
 
 if __name__ == "__main__":
