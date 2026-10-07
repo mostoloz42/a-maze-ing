@@ -27,7 +27,9 @@ def printmaze(matrix: str, style: str,
               entry: tuple[int, int], exit: tuple[int, int],
               solution: bool) -> None:
     coords: list[str, int] = [0, 0]
+
     directions: str = "ESEENEEESSSEESESSESESSSSEEEEEESES"
+
     matrix_list = matrix.split("\n")
     path: list[tuple[int, int]] = extract_path(directions, entry)
 
