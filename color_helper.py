@@ -62,13 +62,13 @@
 # 	RESET:      str = ("\033[0m")
 
 class Theme:
-    ORIGINAL:   str = ("\033[40m\033[37m")
+    ORIGINAL:   str = ("\033[47m\033[30m")
     RED:        str = ("\033[101m\033[31m")
     ORANGE:     str = ("\033[48;2;255;193;130m\033[38;2;255;128;0m")
     YELLOW:     str = ("\033[103m\033[33m")
-    CYAN:       str = ("\033[106m\033[36m")
     BLUE:       str = ("\033[104m\033[34m")
-    MAGENTA:    str = ("\033[105m\033[35m")
-    NEGATIVE:   str = ("\033[47m\033[30m")
+    NEGATIVE:   str = ("\033[40m\033[37m")
     RESET:      str = ("\033[0m")
-    SOLUTION:	str = ("\033[42m")
+    SOLUTION:	str = ("\033[42m")  # color de la solucion
+    START:      str = ("\033[46m") # la entrada va a ser de este color
+    END:    	str = ("\033[45m") # la salida va a ser de este color
