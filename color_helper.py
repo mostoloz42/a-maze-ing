@@ -58,17 +58,17 @@
 # 	CYAN:       dict[str, str] = {"BACK": "\033[106m", "FORE": "\033[36m"}
 # 	BLUE:       dict[str, str] = {"BACK": "\033[104m", "FORE": "\033[34m"}
 # 	MAGENTA:    dict[str, str] = {"BACK": "\033[105m", "FORE": "\033[35m"}
-# 	NEGATIVE:   dict[str, str] = {"BACK": "\033[40m", "FORE": "\033[37m", "SOLUTION"}
+# 	NEGATIVE:   dict[str, str] = {"BACK": "\033[40m", "FORE": "\033[37m"}
 # 	RESET:      str = ("\033[0m")
 
 class Theme:
-    ORIGINAL:   str = ("\033[47m\033[30m")
-    RED:        str = ("\033[101m\033[31m")
-    ORANGE:     str = ("\033[48;2;255;193;130m\033[38;2;255;128;0m")
-    YELLOW:     str = ("\033[103m\033[33m")
-    BLUE:       str = ("\033[104m\033[34m")
-    NEGATIVE:   str = ("\033[40m\033[37m")
-    RESET:      str = ("\033[0m")
-    SOLUTION:	str = ("\033[42m")  # color de la solucion
-    START:      str = ("\033[46m")  # la entrada va a ser de este color
-    END:    	str = ("\033[45m")  # la salida va a ser de este color
+    ORIGINAL: str = ("\033[47m\033[30m")
+    RED: str = ("\033[101m\033[31m")
+    ORANGE: str = ("\033[48;2;255;193;130m\033[38;2;255;128;0m")
+    YELLOW: str = ("\033[103m\033[33m")
+    BLUE: str = ("\033[104m\033[34m")
+    NEGATIVE: str = ("\033[40m\033[37m")
+    RESET: str = ("\033[0m")
+    SOLUTION: str = ("\033[42m")  # color de la solucion
+    START: str = ("\033[46m")  # la entrada va a ser de este color
+    END: str = ("\033[45m")  # la salida va a ser de este color

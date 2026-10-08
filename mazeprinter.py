@@ -5,14 +5,18 @@
 # (como el maze prueba)
 
 from color_helper import Theme
+from typing import cast
 
 
-def extract_path(directions: str, entry: tuple[int, int]):
-    dir_list: list[str] = list(directions)
+def get_path(dMaze: dict[str, str | tuple[int, int]]) -> list[tuple[int, int]]:
+    if (isinstance(dMaze["PATH"], str)):
+        dir_list: list[str] = list(dMaze["PATH"])
     path: list[tuple[int, int]] = list()
-    current_tile = list(entry)
+
+    if (isinstance(dMaze["ENTRY"], tuple)):
+        current_tile: list[int] = list(dMaze["ENTRY"])
     for d in dir_list:
-        path.append(tuple(current_tile))
+        path.append(cast(tuple[int, int], tuple(current_tile)))
         match d:
             case "N":
                 current_tile[1] -= 1
@@ -22,21 +26,19 @@ def extract_path(directions: str, entry: tuple[int, int]):
                 current_tile[0] += 1
             case "W":
                 current_tile[0] -= 1
-    path.append(tuple(current_tile))
+    path.append(cast(tuple[int, int], tuple(current_tile)))
     return (path)
 
 
-def printmaze(matrix: str, style: str,
-              entry: tuple[int, int], exit: tuple[int, int],
+def printmaze(dict_maze: dict[str, str | tuple[int, int]], style: str,
               solution: bool) -> None:
     coords: list[int] = [0, 0]
 
-    directions: str = "ESEENEEESSSEESESSESESSSSEEEEEESES"
+    if (isinstance(dict_maze["MAZE"], str)):
+        matrix_list = dict_maze["MAZE"].split("\n")
+    path: list[tuple[int, int]] = get_path(dict_maze)
 
-    matrix_list = matrix.split("\n")
-    path: list[tuple[int, int]] = extract_path(directions, entry)
-
-    for l in range(len(matrix_list[0]) * 2 + 1):
+    for i in range(len(matrix_list[0]) * 2 + 1):
         print(f"{style}██{Theme.RESET}", end="")
     print("")
 
@@ -48,21 +50,20 @@ def printmaze(matrix: str, style: str,
 
         aux_style: str = style
         for j in line_list:
-
-            if (coords[0] == entry[0] and coords[1] == entry[1]):
+            coord_tuple: tuple[int, int] = cast(tuple[int, int], tuple(coords))
+            if (coord_tuple == dict_maze["ENTRY"]):
                 style = Theme.START
-            elif (coords[0] == exit[0] and coords[1] == exit[1]):
+            elif (coord_tuple == dict_maze["EXIT"]):
                 style = Theme.END
             elif (solution is True and tuple(coords) in path):
                 style = Theme.SOLUTION
-            print(f"{style}  {Theme.RESET}", end="")
+            print(f"{style}{j} {Theme.RESET}", end="")
             style = aux_style
-
-            if (j in ["2", "3", "6", "7", "a", "b", "e", "f"]):
+            if (j in "2367ABEF"):
                 print(f"{style}██{Theme.RESET}", end="")
             else:
-                if (solution is True and tuple(coords) in path and
-                        tuple([coords[0] + 1, coords[1]]) in path):
+                if (solution is True and tuple(coords) in path
+                    and tuple([coords[0] + 1, coords[1]]) in path): #esto da error de flake en versiones antiguas pero se supone que no hay problema ns
                     style = Theme.SOLUTION
                 print(f"{style}  {Theme.RESET}", end="")
                 style = aux_style
@@ -72,11 +73,11 @@ def printmaze(matrix: str, style: str,
 
         print(f"{style}██{Theme.RESET}", end="")
         for k in line_list:
-            if (k in ["4", "5", "6", "7", "c", "d", "e", "f"]):
+            if (k in "4567CDEF"):
                 print(f"{style}██{Theme.RESET}", end="")
             else:
-                if (solution is True and tuple(coords) in path and
-                        tuple([coords[0], coords[1] + 1]) in path):
+                if (solution is True and tuple(coords) in path
+                        and tuple([coords[0], coords[1] + 1]) in path):
                     style = Theme.SOLUTION
                 print(f"{style}  {Theme.RESET}", end="")
                 style = aux_style
@@ -85,20 +86,3 @@ def printmaze(matrix: str, style: str,
         print("")
         coords[0] = 0
         coords[1] += 1
-
-
-if __name__ == "__main__":
-    # matrix = ("9139551111555515515395153\n" + "ac2a9102829113855692c3a92\n" +
-    #           "ac2a9102829113855692c3a92\n" + "814402aac42ac2a9138452a86\n" +
-    #           "a8116aa8552812c0028138683\n" + "868696845142a8386846c6942\n" +
-    #           "81294143943a8284529553812\n" + "8446943a852c2c4512a95286a\n" +
-    #          "a951292c2f816fffaac296852\n" + "8416c2852fc4157f829285452\n" +
-    #           "81453ac56fffafff86aa8153a\n" + "84112813913fafd503c2ac102\n" +
-    #           "812a82ac6c2fafffac54692aa\n" + "aaaaa8453943c111413956aaa\n" +
-    #           "8682c453c43c3c6c3a82916c2\n" + "83ac111451692915286a86956\n" +
-    #           "82c386815416c4292a9685693\n" + "829429681141138444294552a\n" +
-    #           "ac69443aa83aa841392c39382\n" + "839453a82c46845682812aa82\n" +
-    #           "c44556c6c555455546c446c46\n")
-
-    matrix = ("97a\na96\nac3\naba\nc2a\nd46")
-    printmaze(matrix)
