@@ -1,6 +1,8 @@
+#! /usr/bin/env python3
+
 import sys
+from mazegen.generator import MazeGenerator
 # import random
-# from mazegen.generator import MazeGenerator
 # from mazegen.solver import MazeSolver
 
 
@@ -23,7 +25,6 @@ def load_config() -> dict[str, str]:
         print("Error, you should provide 1 and only 1 parameter, the config")
         print(" Example: a_maze_ing.py config.txt")
         sys.exit(1)
-
     content: dict[str, str] = {}
     try:
         with open(sys.argv[1], "r") as f:
@@ -51,11 +52,155 @@ def load_config() -> dict[str, str]:
         sys.exit(1)
     return content
 
+
+def validate(content: dict[str, str]) -> tuple[int, int, tuple[int, int],
+                                               tuple[int, int], str, bool,
+                                               str | None]:
+
+    """Check that config values are valid and return them as usable types.
+
+     Reads the raw string dictionary from load_config and converts each value
+     to its proper type (int, bool, tuple...). Raises ValueError with a clear
+     message if any value is missing, has the wrong type, or is out of range.
+     This function doesn't check if entry and exit points are in the 42
+     pattern. That will be checked later when we create the matrix of data.
+
+     Args:
+         content: Raw config dictionary as returned by load_config.
+
+     Returns:
+         A tuple with: width, height, entry_yx (col, rowl), exit_xy (col, row),
+         output filename, perfect flag, seed string.
+
+     Raises:
+         ValueError: If any config value is invalid or missing.
+     """
+
+    try:
+        width = int(content["WIDTH"])
+    except (KeyError, ValueError):
+        raise ValueError("Error: Invalid or missing WIDTH in config file.")
+    try:
+        height = int(content["HEIGHT"])
+    except (KeyError, ValueError):
+        raise ValueError("Error: Invalid or missing HEIGHT in config file.")
+
+    if width > 90 or height > 20:
+        raise ValueError("Error: Maximum dimensions are WIDTH=90 and "
+                         "HEIGHT=20.")
+    if width < 5 or height < 5:
+        raise ValueError("Error: Minimum dimensions are 5x5.")
+
+    try:
+        entry_x, entry_y = map(int, content["ENTRY"].split(","))
+    except (KeyError, ValueError):
+        raise ValueError("Error: Invalid or missing ENTRY in config file.")
+    if not (0 <= entry_x < width and 0 <= entry_y < height):
+        raise ValueError("Error: ENTRY coordinates are out of maze bounds.")
+    entry_yx = (entry_y, entry_x)
+
+    try:
+        exit_x, exit_y = map(int, content["EXIT"].split(","))
+    except (KeyError, ValueError):
+        raise ValueError("Error: Invalid or missing EXIT in config file.")
+    if not (0 <= exit_x < width and 0 <= exit_y < height):
+        raise ValueError("Error: EXIT coordinates are out of maze bounds.")
+    exit_yx = (exit_y, exit_x)
+
+    if entry_yx == exit_yx:
+        raise ValueError("Error: ENTRY and EXIT can't be the same.")
+
+    output_filename = content.get("OUTPUT_FILE")
+    if not output_filename:
+        output_filename = "maze.txt"
+    if ("/" in output_filename or "\\" in output_filename
+            or ".." in output_filename):
+        raise ValueError("Error: OUTPUT_FILE must be a simple filename, "
+                         "not a path.")
+    if not output_filename.endswith(".txt"):
+        raise ValueError("Error: outputfile is not a '.txt'")
+    if output_filename == "config.txt":
+        raise ValueError("Error: OUTPUT_FILE can't have that name.")
+
+    perfect_flag = content.get("PERFECT")
+    if not perfect_flag:
+        perfect = True
+    else:
+        val = perfect_flag.upper()
+        if val == "TRUE":
+            perfect = True
+        elif val == "FALSE":
+            perfect = False
+        else:
+            raise ValueError("Error: Invalid PERFECT value in config file.")
+
+    seed = content.get("SEED")
+
+    return (width, height, entry_yx, exit_yx, output_filename,
+            perfect, seed)
+
+
+def save_to_file(filename: str, matrix: list[list[int]], entry_yx: tuple[int,
+                 int], exit_yx: tuple[int, int], path: str) -> None:
+    """Write the maze data to a text file in the required output format.
+
+    The file contains the hex grid, then an empty line, then the entry
+    coordinates, exit coordinates, and the shortest path as a string of
+    direction letters (N, E, S, W).
+
+    Args:
+        filename: Name of the file to write.
+        hexgrid: The maze grid formatted as a hex string.
+        entry_yx: Entry cell as (col, row).
+        exit_yx: Exit cell as (col, row).
+        path: Shortest path directions, e.g. "SSEENW...".
+
+    Returns:
+        A success message string if the file was saved correctly.
+    """
+
+    all_lines: list[str] = []
+    for line in matrix[1:-1]:
+        hex_numbers: list[str] = []
+        for num in line:
+            hex_numbers.append(f"{num:X}")
+        line_str = "".join(hex_numbers)
+        all_lines.append(line_str)
+    hex_str = "\n".join(all_lines)
+
+    try:
+        with open(filename, "w") as f:
+            f.write(hex_str)
+            f.write("\n\n")
+            f.write(f"{entry_yx[1]},{entry_yx[0]}\n")
+            f.write(f"{exit_yx[1]},{exit_yx[0]}\n")
+            f.write(f"{path}")
+        print(f"Maze generated correctly!\nFile saved as: '{filename}'.")
+
+    except PermissionError:
+        print(f"Error: Permission denied writing to maze file '{filename}'.")
+        sys.exit(1)
+    except Exception as e:
+        print(f"Error saving file: {e}")
+        sys.exit(1)
+
+
 def main() -> None:
     """Entry point of the program
 
     It calls defined function to load config, print the options menu,
     print the maze, solve it...
     """
-    load_config()
-    print_maze()
+
+    (width, height, entry_yx, exit_yx, output_filename, perfect, seed
+     ) = validate(load_config())
+    maze = MazeGenerator(width, height, seed)
+    #  +1 to x and y to compensate sentinel border
+    print(maze.gen_42(entry_yx, exit_yx))
+    maze.generate()
+    path = "ESEENEEESSSEESESSESESSSSEEEEEESES"  # maze.solver()
+    save_to_file(output_filename, maze.matrix, entry_yx, exit_yx, path)
+
+
+if __name__ == "__main__":
+    main()

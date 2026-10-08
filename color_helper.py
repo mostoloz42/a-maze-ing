@@ -44,9 +44,9 @@
 # 	LIGHTWHITE_EX   : str = '\033[107m'
 # 	LIGHTORANGE		: str = '\033[48;2;255;193;130m'
 
-# si queremos poner el fondo oscuro y la pared clara seria restarle 10 al fondo y sumarle 10 al texto
-# la primera parte es el fondo y la segunda el texto
-# igual seria mejor hacerlo con tuplas o diccionarios?? 
+# si queremos poner el fondo oscuro y la pared clara seria restarle 10 al fondo
+# y sumarle 10 al texto la primera parte es el fondo y la segunda el texto
+# igual seria mejor hacerlo con tuplas o diccionarios??
 
 # diccionario:
 # 	ORIGINAL:   dict[str, str] = {"BACK": "\033[47m", "FORE": "\033[30m"}
@@ -70,5 +70,5 @@ class Theme:
     NEGATIVE:   str = ("\033[40m\033[37m")
     RESET:      str = ("\033[0m")
     SOLUTION:	str = ("\033[42m")  # color de la solucion
-    START:      str = ("\033[46m") # la entrada va a ser de este color
-    END:    	str = ("\033[45m") # la salida va a ser de este color
+    START:      str = ("\033[46m")  # la entrada va a ser de este color
+    END:    	str = ("\033[45m")  # la salida va a ser de este color

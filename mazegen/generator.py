@@ -1,3 +1,5 @@
+#! /usr/bin/env python3
+
 import random
 
 
@@ -8,14 +10,14 @@ class MazeGenerator:
     walls are closed using a 4-bit bitmask (N=bit0, E=bit1, S=bit2, W=bit3).
     """
 
-    def __init__(self, width: int, height: int, seed: int | None =
+    def __init__(self, width: int, height: int, seed: str | None =
                  None) -> None:
         """Set up an empty maze grid ready to be carved.
 
         All cells start with all four walls closed (value 15 = 0b1111).
         No paths are carved yet; call generate() to do that.
 
-        self.movs records dx, dy, opposite, cell mask to substract to current
+        self.movs records dy, dx, opposite, cell mask to substract to current
         cell and mask to substract to next cell.
 
         Args:
@@ -26,31 +28,53 @@ class MazeGenerator:
 
         self.width = width + 2
         self.height = height + 2
-        self.seed = seed
-        if seed is not None:
-            random.seed(seed)
-        self.matrix = [[0b1111 for _ in range(self.height)]
-                       for _ in range(self.width)]
-        self.visited = [[False for _ in range(self.height)]
-                        for _ in range(self.width)]
+        self.seed = seed.strip() if seed else None
+        self._matrix = [[0b1111 for _ in range(self.width)]
+                        for _ in range(self.height)]
+        self.visited = [[False for _ in range(self.width)]
+                        for _ in range(self.height)]
         for pos_x in range(self.width):
-            self.visited[pos_x][0] = True
-            self.visited[pos_x][self.height - 1] = True
+            self.visited[0][pos_x] = True
+            self.visited[self.height - 1][pos_x] = True
         for pos_y in range(self.height):
-            self.visited[0][pos_y] = True
-            self.visited[self.width - 1][pos_y] = True
+            self.visited[pos_y][0] = True
+            self.visited[pos_y][self.width - 1] = True
         self.movs: dict[str, tuple[int, int, str, int, int]] = {
-            'N': (0, -1, 'S', 0b1000, 0b0010),
-            'E': (1,  0, 'W', 0b0100, 0b0001),
-            'S': (0,  1, 'N', 0b0010, 0b1000),
-            'W': (-1, 0, 'E', 0b0001, 0b0100)
+            'N': (-1, 0, 'S', 0b1000, 0b0010),
+            'E': (0,  1, 'W', 0b0100, 0b0001),
+            'S': (1,  0, 'N', 0b0010, 0b1000),
+            'W': (0, -1, 'E', 0b0001, 0b0100)
         }
 
-    def paint_42(self) -> str:
-        """Paint a 42 pattern inside the maze if possible. Its size is 7x5 so
-        first we should check if the maze size is at least 9x7, but we use a
-        sentinel border so size go to 11x7 and there are a border cells that
-        we should bear in mind"""
+    @property
+    def matrix(self) -> list[list[int]]:
+        """It returns the matrix without sentinel borders.
+        Made as a property it allows to call self.matrix as
+        if it were a variable transparently. Real matrix is now
+        self._matrix"""
+        return [row[1:-1] for row in self._matrix[1:-1]]
+
+    def gen_42(self, entry_yx: tuple[int, int], exit_yx: tuple[int, int]
+               ) -> str:
+        """Generate a 42 pattern inside the maze if possible. Its size is 7x5
+        so first we should check if the maze size is at least 9x7, but we use
+        a sentinel border so size go to 11x7 and there are a border cells that
+        we should bear in mind.
+
+        Also we check here if entry and exit points are painted in the place
+        of the 42 pattern.
+
+        Args:
+            entry_yx: entry point of the maze
+            exit_yx: exit point of the maze
+
+        Returns:
+            A text saying if the 42 pattern have been generated or not.
+
+        Raises:
+            ValueError: If entry or exit points are inside 42 pattern
+
+        """
 
 # Instead 9 and 7 (pattern's size plus 2), we use 11 and 9 because of 2 extra
 # cells for Sentinel Border.
@@ -67,15 +91,23 @@ class MazeGenerator:
 
 # Instead -7 and -5 (pattern's size), we use -9 and -7 because of 2 extra cells
 # for Sentinel Border. And we add 1 to position for the extra border cell.
-        start_x = (self.width - 9) // 2 + 1
         start_y = (self.height - 7) // 2 + 1
+        start_x = (self.width - 9) // 2 + 1
+        # Adapt entry_yx and exit_yx to sentinel borders mapping
+        sentinel_entry_yx = (entry_yx[0] + 1, entry_yx[1] + 1)
+        sentinel_exit_yx = (exit_yx[0] + 1, exit_yx[1] + 1)
         for pattern_y in range(5):
             for pattern_x in range(7):
-                # The pattern first coordinate is columns, so it's y, not x.
                 if pattern[pattern_y][pattern_x] == 1:
-                    pos_x = start_x + pattern_x
                     pos_y = start_y + pattern_y
-                    self.visited[pos_x][pos_y] = True
+                    pos_x = start_x + pattern_x
+                    if (pos_y, pos_x) == sentinel_entry_yx:
+                        raise ValueError("Error: ENTRY coordinates cannot be "
+                                         "inside the central 42 pattern.")
+                    if (pos_y, pos_x) == sentinel_exit_yx:
+                        raise ValueError("Error: EXIT coordinates cannot be "
+                                         "inside the central 42 pattern.")
+                    self.visited[pos_y][pos_x] = True
         return ("42 pattern added correctly")
 
     def generate(self) -> None:
@@ -94,25 +126,26 @@ class MazeGenerator:
         path: list[str] = []
         available: list[str] = []
 
-        self.visited[posx][posy] = True
+        random.seed(self.seed)
+        self.visited[posy][posx] = True
         while True:
             available = [
-                direction for direction, (dx, dy, _, _, _) in self.movs.items()
-                if not self.visited[posx + dx][posy + dy]
+                direction for direction, (dy, dx, _, _, _) in self.movs.items()
+                if not self.visited[posy + dy][posx + dx]
             ]
             if not available:
                 if not path:
                     return
                 mov = self.movs[path.pop()][2]
-                dx, dy, _, _, _ = self.movs[mov]
-                posx += dx
+                dy, dx, _, _, _ = self.movs[mov]
                 posy += dy
+                posx += dx
             else:
                 mov = random.choice(available)
                 path.append(mov)
-                dx, dy, _, mask_current, mask_next = self.movs[mov]
-                self.matrix[posx][posy] -= mask_current
-                posx += dx
+                dy, dx, _, mask_current, mask_next = self.movs[mov]
+                self._matrix[posy][posx] -= mask_current
                 posy += dy
-                self.matrix[posx][posy] -= mask_next
-                self.visited[posx][posy] = True
+                posx += dx
+                self._matrix[posy][posx] -= mask_next
+                self.visited[posy][posx] = True
