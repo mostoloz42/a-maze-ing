@@ -1,7 +1,10 @@
 #! /usr/bin/env python3
 
 import sys
+from typing import cast
+from mazeprinter import printmaze
 from mazegen.generator import MazeGenerator
+from color_helper import Theme
 # import random
 # from mazegen.solver import MazeSolver
 
@@ -175,7 +178,15 @@ def save_to_file(filename: str, matrix: list[list[int]], entry_yx: tuple[int,
             f.write(f"{entry_yx[1]},{entry_yx[0]}\n")
             f.write(f"{exit_yx[1]},{exit_yx[0]}\n")
             f.write(f"{path}")
+            dict_output: dict[str, str | tuple[int, int]] = {}
+            dict_output["MAZE"] = hex_str
+            dict_output["ENTRY"] = cast(tuple[int,int],
+                                        tuple([entry_yx[1], entry_yx[0]]))
+            dict_output["EXIT"] = cast(tuple[int, int],
+                                       tuple([exit_yx[1], exit_yx[0]]))
+            dict_output["PATH"] = path
         print(f"Maze generated correctly!\nFile saved as: '{filename}'.")
+        return (dict_output)
 
     except PermissionError:
         print(f"Error: Permission denied writing to maze file '{filename}'.")
@@ -194,13 +205,41 @@ def main() -> None:
 
     (width, height, entry_yx, exit_yx, output_filename, perfect, seed
      ) = validate(load_config())
+    style_lst: list[str] = [
+        (Theme.ORIGINAL), (Theme.RED), (Theme.ORANGE),
+        (Theme.YELLOW), (Theme.BLUE), (Theme.NEGATIVE)
+        ]
     maze = MazeGenerator(width, height, seed)
     #  +1 to x and y to compensate sentinel border
     print(maze.gen_42(entry_yx, exit_yx))
     maze.generate()
     path = "ESEENEEESSSEESESSESESSSSEEEEEESES"  # maze.solver()
-    save_to_file(output_filename, maze.matrix, entry_yx, exit_yx, path)
 
+    solution: bool = False
+    curr_style: int = 0
+    dMaze: dict[str, str | tuple[int, int]] = save_to_file(output_filename,
+                                                           maze.matrix,
+                                                           entry_yx,
+                                                           exit_yx, path)
+    while True:
+
+        printmaze(dMaze, style_lst[curr_style], solution)
+        print("\n\nToggle solution (1)")
+        print("Next Background (2)")
+        test = input("\nMake your choice (1 / 2): ")
+
+        match test:
+            case "1":
+                solution = not solution
+
+            case "2":
+                if curr_style + 1 < len(style_lst):
+                    curr_style += 1
+                else:
+                    curr_style = 0
+            case _:
+                print("Unknown code")
+    
 
 if __name__ == "__main__":
     main()
