@@ -6,7 +6,7 @@ from typing import cast
 
 
 def parse_output() -> dict[str, str | tuple[int, int]]:
-    reader = open("maze.txt", "r")
+    reader = open("output_maze.txt", "r")
     text: str = reader.read()
     reader.close()
     line_list: list[str] = text.split("\n")
