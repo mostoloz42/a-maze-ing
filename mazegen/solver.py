@@ -16,25 +16,25 @@ def extract_paths(bin_value: int) -> list[str]:
                     paths.append("N")
         bin_value %= div
         div //= 10
-        print(bin_value, div)
     return paths
 
 
 def move(coord: list[int], dir: str) -> tuple[int, int]:
     match dir:
         case "N":
-            return (cast(tuple[int, int], tuple(coord[0]-1, coord[1])))
+            return (cast(tuple[int, int], tuple([coord[0]-1, coord[1]])))
         case "W":
-            return (cast(tuple[int, int], tuple(coord[0], coord[1]-1)))
+            return (cast(tuple[int, int], tuple([coord[0], coord[1]-1])))
         case "S":
-            return (cast(tuple[int, int], tuple(coord[0]+1, coord[1])))
+            return (cast(tuple[int, int], tuple([coord[0]+1, coord[1]])))
         case "E":
-            return (cast(tuple[int, int], tuple(coord[0], coord[1]-1)))
+            return (cast(tuple[int, int], tuple([coord[0], coord[1]+1])))
 
 
 def maze_solver(matrix: list[list[int]], entry_yx: tuple[int, int],
                 exit_yx: tuple[int, int], visited: list[tuple[int, int]]
-                  = list()) -> tuple[bool, str, list[tuple[int, int]]]:
+                  = list(), path: str = "") -> tuple[bool, str, list[tuple[int,
+                                                                           int]]]:
     # =========================================================================
     # recursividad? que cuando se encuentre una encrucijada se vuelva a llamar
     # recibiendo las celdas ya visitadas en anteriores iteraciones y continue
@@ -58,19 +58,39 @@ def maze_solver(matrix: list[list[int]], entry_yx: tuple[int, int],
     # tomar (o hacer una lista con cada bit que tenga un 0 (sin pared) y luego
     # recorrerla, llamando al maze solver con cada direccion que puede tomar
     # (habria que introducir la casilla siguiente como entry_yx)
-    path: str = ""
+    solved: tuple[bool, str, list[tuple[int,int]]]
 
     if (matrix[entry_yx[0]][entry_yx[1]] == 15):
         print("Couldn't find path to exit")
-        return (path)
-    elif (entry_yx == exit_yx):
-        print("Already on the exit")
-        return (path)
-    curr_coord: list[int, int] = cast(list[int], list(entry_yx))
+        return (cast(tuple[bool, str, list[tuple[int, int]]],
+                     tuple([False, path, visited])))
+    if (entry_yx == exit_yx):
+        return (cast(tuple[bool, str, list[tuple[int, int]]],
+                     tuple([True, path, visited])))
+    curr_coord: list[int] = cast(list[int], list(entry_yx))
+
     while(curr_coord != exit_yx):
         visited.append(curr_coord)
         bin_value: int = int(f"{matrix[curr_coord[0]][curr_coord[1]]:b}")
         avl_dirs: list[str] = extract_paths(bin_value)
-        if len(avl_dirs > 2):
+
+        for j in avl_dirs:
+            if (move(curr_coord, j) in visited):
+                avl_dirs.remove(j)
+
+        if len(avl_dirs) > 1:
             for i in avl_dirs:
-                solved: tuple[bool, str] = maze_solver()
+                solved = maze_solver(matrix, move(curr_coord, i),
+                                     exit_yx, visited, path)
+                if (not solved[0]):
+                    avl_dirs.remove(i)
+                else:
+                    path += solved[1]
+                    break                    
+        elif len(avl_dirs) == 0:
+            return(cast(tuple[bool, str, list[tuple[int, int]]],
+                        tuple([False, "", visited])))
+        curr_coord = move(curr_coord, avl_dirs[0])
+        path += avl_dirs[0]
+    print("path:", path)
+    return(cast(tuple[bool, str, list[tuple[int, int]]], tuple[True]))
