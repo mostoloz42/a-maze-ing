@@ -30,7 +30,8 @@ def get_path(dMaze: dict[str, str | tuple[int, int]]) -> list[tuple[int, int]]:
     return (path)
 
 
-def printmaze(dict_maze: dict[str, str | tuple[int, int]], style: str,
+def printmaze(dict_maze: dict[str, str | tuple[int, int]], 
+              style: dict[str, str],
               solution: bool) -> None:
     coords: list[int] = [0, 0]
 
@@ -39,49 +40,51 @@ def printmaze(dict_maze: dict[str, str | tuple[int, int]], style: str,
     path: list[tuple[int, int]] = get_path(dict_maze)
 
     for i in range(len(matrix_list[0]) * 2 + 1):
-        print(f"{style}██{Theme.RESET}", end="")
+        print(f"{style["FORE"]}██{Theme.RESET}", end="")
     print("")
 
-    for i in (matrix_list):
-        line_list: list[str] = list(i)
-        if (i == ""):
+    for line in (matrix_list):
+        line_list: list[str] = list(line)
+        if (line == ""):
             return
-        print(f"{style}██{Theme.RESET}", end="")
+        print(f"{style["FORE"]}██{Theme.RESET}", end="")
 
-        aux_style: str = style
+        aux_style: str = style["FORE"] + style["BACK"]
         for j in line_list:
             coord_tuple: tuple[int, int] = cast(tuple[int, int], tuple(coords))
             if (coord_tuple == dict_maze["ENTRY"]):
-                style = Theme.START
+                aux_style = Theme.START
             elif (coord_tuple == dict_maze["EXIT"]):
-                style = Theme.END
+                aux_style = Theme.END
             elif (solution is True and tuple(coords) in path):
-                style = Theme.SOLUTION
-            print(f"{style}{j} {Theme.RESET}", end="")
-            style = aux_style
+                aux_style = Theme.SOLUTION
+            elif (j == "F"):
+                aux_style += style["FORTYTWO"]
+            print(f"{aux_style}  {Theme.RESET}", end="")
+            aux_style = style["FORE"] + style["BACK"]
             if (j in "2367ABEF"):
-                print(f"{style}██{Theme.RESET}", end="")
+                print(f"{aux_style}██{Theme.RESET}", end="")
             else:
                 if (solution is True and tuple(coords) in path
-                    and tuple([coords[0] + 1, coords[1]]) in path): #esto da error de flake en versiones antiguas pero se supone que no hay problema ns
-                    style = Theme.SOLUTION
-                print(f"{style}  {Theme.RESET}", end="")
-                style = aux_style
+                        and tuple([coords[0] + 1, coords[1]]) in path):
+                    aux_style = Theme.SOLUTION
+                print(f"{aux_style}  {Theme.RESET}", end="")
+                aux_style = style["FORE"] + style["BACK"]
             coords[0] += 1
         coords[0] = 0
         print("")
 
-        print(f"{style}██{Theme.RESET}", end="")
+        print(f"{aux_style}██{Theme.RESET}", end="")
         for k in line_list:
             if (k in "4567CDEF"):
-                print(f"{style}██{Theme.RESET}", end="")
+                print(f"{aux_style}██{Theme.RESET}", end="")
             else:
                 if (solution is True and tuple(coords) in path
                         and tuple([coords[0], coords[1] + 1]) in path):
-                    style = Theme.SOLUTION
-                print(f"{style}  {Theme.RESET}", end="")
-                style = aux_style
-            print(f"{style}██{Theme.RESET}", end="")
+                    aux_style = Theme.SOLUTION
+                print(f"{aux_style}  {Theme.RESET}", end="")
+                aux_style = style["FORE"] + style["BACK"]
+            print(f"{aux_style}██{Theme.RESET}", end="")
             coords[0] += 1
         print("")
         coords[0] = 0

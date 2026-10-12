@@ -40,10 +40,10 @@ class MazeGenerator:
             self.visited[pos_y][0] = True
             self.visited[pos_y][self.width - 1] = True
         self.movs: dict[str, tuple[int, int, str, int, int]] = {
-            'N': (-1, 0, 'S', 0b1000, 0b0010),
-            'E': (0,  1, 'W', 0b0100, 0b0001),
-            'S': (1,  0, 'N', 0b0010, 0b1000),
-            'W': (0, -1, 'E', 0b0001, 0b0100)
+            'N': (-1, 0, 'S', 0b0001, 0b0100),
+            'E': (0,  1, 'W', 0b0010, 0b1000),
+            'S': (1,  0, 'N', 0b0100, 0b0001),
+            'W': (0, -1, 'E', 0b1000, 0b0010)
         }
 
     @property
@@ -111,14 +111,6 @@ class MazeGenerator:
         return ("42 pattern added correctly")
 
     def generate(self) -> None:
-        """Carve paths through the maze using a randomised iterative
-        backtracker algorithm: DFS (Depth-First Search).
-
-        Starts from the (1,1) cell and repeatedly moves to a random unvisited
-        neighbour, removing the wall between them. When no unvisited neighbours
-        are available, it backtracks to the previous cell. This continues until
-        every cell has been visited, producing a perfect maze.
-        """
 
         posx: int = 1
         posy: int = 1
@@ -130,7 +122,7 @@ class MazeGenerator:
         self.visited[posy][posx] = True
         while True:
             available = [
-                direction for direction, (dy, dx, _, _, _) in self.movs.items()
+                nswe for nswe, (dy, dx, _, _, _) in self.movs.items()
                 if not self.visited[posy + dy][posx + dx]
             ]
             if not available:
@@ -144,8 +136,38 @@ class MazeGenerator:
                 mov = random.choice(available)
                 path.append(mov)
                 dy, dx, _, mask_current, mask_next = self.movs[mov]
-                self._matrix[posy][posx] -= mask_current
+                self._matrix[posy][posx] &= ~mask_current
                 posy += dy
                 posx += dx
-                self._matrix[posy][posx] -= mask_next
+                self._matrix[posy][posx] &= ~mask_next
                 self.visited[posy][posx] = True
+
+    def no_dead_ends(self) -> None:
+        """Search and remove any dead-ends so it will make the maze imperfect
+        and will comply with all subject requirements about corners, center,
+        and (ideally) not dead-ends.
+
+        Start from (1,1) cell, check if it is a dead end. If so, it removes a
+        wall that is not shared with border or 42 pattern (the ones with the 4
+        walls). And it is checked wich in wich directions wall exist so are
+        available for removing.
+        """
+        posx: int
+        posy: int
+        mov: str
+        available: list[str] = []
+
+        random.seed(self.seed)
+        for posy in range(1, self.height - 1):
+            for posx in range(1, self.width - 1):
+                if self._matrix[posy][posx].bit_count() == 3:
+                    available = [
+                        nswe for nswe, (dy, dx, _, mask_current, _)
+                        in self.movs.items()
+                        if self._matrix[posy + dy][posx + dx].bit_count() != 4
+                        and (self._matrix[posy][posx] & mask_current) != 0]
+                    if available:
+                        mov = random.choice(available)
+                        dy, dx, _, mask_current, mask_next = self.movs[mov]
+                        self._matrix[posy][posx] &= ~mask_current
+                        self._matrix[posy + dy][posx + dx] &= ~mask_next

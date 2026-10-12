@@ -44,31 +44,21 @@
 # 	LIGHTWHITE_EX   : str = '\033[107m'
 # 	LIGHTORANGE		: str = '\033[48;2;255;193;130m'
 
-# si queremos poner el fondo oscuro y la pared clara seria restarle 10 al fondo
-# y sumarle 10 al texto la primera parte es el fondo y la segunda el texto
-# igual seria mejor hacerlo con tuplas o diccionarios??
-
-# diccionario:
-# 	ORIGINAL:   dict[str, str] = {"BACK": "\033[47m", "FORE": "\033[30m"}
-# 	RED:        dict[str, str] = {"BACK": "\033[101m", "FORE": "\033[31m"}
-# 	ORANGE:     dict[str, str] = {"BACK": "\033[48;2;255;193;130m",
-# 								  "FORE": "\033[38;2;255;128;0m"}
-# 	YELLOW:     dict[str, str] = {"BACK": "\033[103m", "FORE": "\033[33m"}
-# 	GREEN:      dict[str, str] = {"BACK": "\033[102m", "FORE": "\033[32m"}
-# 	CYAN:       dict[str, str] = {"BACK": "\033[106m", "FORE": "\033[36m"}
-# 	BLUE:       dict[str, str] = {"BACK": "\033[104m", "FORE": "\033[34m"}
-# 	MAGENTA:    dict[str, str] = {"BACK": "\033[105m", "FORE": "\033[35m"}
-# 	NEGATIVE:   dict[str, str] = {"BACK": "\033[40m", "FORE": "\033[37m"}
-# 	RESET:      str = ("\033[0m")
-
 class Theme:
-    ORIGINAL: str = ("\033[47m\033[30m")
-    RED: str = ("\033[101m\033[31m")
-    ORANGE: str = ("\033[48;2;255;193;130m\033[38;2;255;128;0m")
-    YELLOW: str = ("\033[103m\033[33m")
-    BLUE: str = ("\033[104m\033[34m")
-    NEGATIVE: str = ("\033[40m\033[37m")
+    ORIGINAL:   dict[str, str] = {"BACK": "\033[47m", "FORE": "\033[30m",
+                                  "FORTYTWO": "\033[48;2;160;160;160m"}
+    RED:        dict[str, str] = {"BACK": "\033[101m", "FORE": "\033[31m",
+                                  "FORTYTWO": "\033[48;2;255;86;67m"}
+    ORANGE:     dict[str, str] = {"BACK": "\033[48;2;255;170;85m",
+                                  "FORE": "\033[38;2;255;128;0m",
+                                  "FORTYTWO": "\033[48;2;255;193;130m"}
+    YELLOW:     dict[str, str] = {"BACK": "\033[103m", "FORE": "\033[33m",
+                                  "FORTYTWO": "\033[48;2;255;255;130m"}
+    BLUE:       dict[str, str] = {"BACK": "\033[104m", "FORE": "\033[34m",
+                                  "FORTYTWO": "\033[48;2;107;160;224m"}
+    NEGATIVE:   dict[str, str] = {"BACK": "\033[40m", "FORE": "\033[37m",
+                                  "FORTYTWO": "\033[48;2;160;160;160m"}
     RESET: str = ("\033[0m")
-    SOLUTION: str = ("\033[42m")  # color de la solucion
-    START: str = ("\033[46m")  # la entrada va a ser de este color
-    END: str = ("\033[45m")  # la salida va a ser de este color
+    SOLUTION: str = ("\033[42m") 
+    START: str = ("\033[46m")
+    END: str = ("\033[45m")

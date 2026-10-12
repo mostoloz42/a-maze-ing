@@ -127,7 +127,7 @@ def validate(content: dict[str, str]) -> tuple[int, int, tuple[int, int],
 
     perfect_flag = content.get("PERFECT")
     if not perfect_flag:
-        perfect = True
+        perfect = False
     else:
         val = perfect_flag.upper()
         if val == "TRUE":
@@ -141,6 +141,7 @@ def validate(content: dict[str, str]) -> tuple[int, int, tuple[int, int],
 
     return (width, height, entry_yx, exit_yx, output_filename,
             perfect, seed)
+
 
 def extract_paths(bin_value: int) -> list[str]:
     paths: list[str] = list()
@@ -157,20 +158,21 @@ def extract_paths(bin_value: int) -> list[str]:
                 case 1:
                     paths.append("N")
         bin_value %= div
-        div /= 10
+        div //= 10
         print(bin_value, div)
     return paths
 
-def maze_solver(matrix: list[list[int]], entry_yx: tuple[int,
-                 int], exit_yx: tuple[int, int],
-                 visited: list[tuple[int, int]] = list()) -> tuple[bool, str]:
+
+def maze_solver(matrix: list[list[int]], entry_yx: tuple[int, int],
+                exit_yx: tuple[int, int], visited: list[tuple[int, int]] =
+                list()) -> tuple[bool, str]:
     # =========================================================================
     # recursividad? que cuando se encuentre una encrucijada se vuelva a llamar
     # recibiendo las celdas ya visitadas en anteriores iteraciones y continue
     # hasta que una de las iteraciones llegue a la salida (o no queden caminos
     # posibles)
     # =========================================================================
-    # por eso devuelve una tupla de bool y string; el bool indica si ha llegado 
+    # por eso devuelve una tupla de bool y string; el bool indica si ha llegado
     # a la salida y el str son las indicaciones.
     # =========================================================================
     # cuando finalmente llegue al final hacemos un append de las indicaciones
@@ -215,8 +217,6 @@ def maze_solver(matrix: list[list[int]], entry_yx: tuple[int,
         if len(avl_dirs > 2):
             for i in avl_dirs:
                 solved: tuple[bool, str] = maze_solver()
-            
-
 
 
 def save_to_file(filename: str, matrix: list[list[int]], entry_yx: tuple[int,
@@ -239,7 +239,7 @@ def save_to_file(filename: str, matrix: list[list[int]], entry_yx: tuple[int,
     """
 
     all_lines: list[str] = []
-    for line in matrix[1:-1]:
+    for line in matrix:
         hex_numbers: list[str] = []
         for num in line:
             hex_numbers.append(f"{num:X}")
@@ -286,9 +286,10 @@ def main() -> None:
         (Theme.YELLOW), (Theme.BLUE), (Theme.NEGATIVE)
         ]
     maze = MazeGenerator(width, height, seed)
-    #  +1 to x and y to compensate sentinel border
     print(maze.gen_42(entry_yx, exit_yx))
     maze.generate()
+    if perfect is False:
+        maze.no_dead_ends()
     path = "ESEENEEESSSEESESSESESSSSEEEEEESES"  # maze.solver()
 
     solution: bool = False
@@ -298,10 +299,10 @@ def main() -> None:
                                                            entry_yx,
                                                            exit_yx, path)
     while True:
-
         printmaze(dMaze, style_lst[curr_style], solution)
         print("\n\nToggle solution (1)")
         print("Next Background (2)")
+
         test = input("\nMake your choice (1 / 2): ")
 
         match test:
@@ -315,7 +316,7 @@ def main() -> None:
                     curr_style = 0
             case _:
                 print("Unknown code")
-    
+
 
 if __name__ == "__main__":
     main()
