@@ -145,7 +145,7 @@ def validate(content: dict[str, str]) -> tuple[int, int, tuple[int, int],
 
 
 def save_to_file(filename: str, matrix: list[list[int]], entry_yx: tuple[int,
-                 int], exit_yx: tuple[int, int], path: str) -> None:
+                 int], exit_yx: tuple[int, int]) -> None:
     """Write the maze data to a text file in the required output format.
 
     The file contains the hex grid, then an empty line, then the entry
@@ -180,13 +180,14 @@ def save_to_file(filename: str, matrix: list[list[int]], entry_yx: tuple[int,
             f.write(f"{exit_yx[1]},{exit_yx[0]}\n")
 
             solution = maze_solver(matrix, entry_yx, exit_yx)
-            if(not solution[0]):
+            if (not solution[0]):
                 print("Couldn't find a solution")
+                solution[1] = ""
             f.write(f"{solution[1]}")
 
             dict_output: dict[str, str | tuple[int, int]] = {}
             dict_output["MAZE"] = hex_str
-            dict_output["ENTRY"] = cast(tuple[int,int],
+            dict_output["ENTRY"] = cast(tuple[int, int],
                                         tuple([entry_yx[1], entry_yx[0]]))
             dict_output["EXIT"] = cast(tuple[int, int],
                                        tuple([exit_yx[1], exit_yx[0]]))
@@ -214,20 +215,19 @@ def main() -> None:
     style_lst: list[str] = [
         (Theme.ORIGINAL), (Theme.RED), (Theme.ORANGE),
         (Theme.YELLOW), (Theme.BLUE), (Theme.NEGATIVE)
-        ]
+    ]
     maze = MazeGenerator(width, height, seed)
     print(maze.gen_42(entry_yx, exit_yx))
     maze.generate()
     if perfect is False:
         maze.no_dead_ends()
-    path = "ESEENEEESSSEESESSESESSSSEEEEEESES"  # maze.solver()
 
     solution: bool = False
     curr_style: int = 0
     dMaze: dict[str, str | tuple[int, int]] = save_to_file(output_filename,
                                                            maze.matrix,
                                                            entry_yx,
-                                                           exit_yx, path)
+                                                           exit_yx)
     try:
         while True:
             printmaze(dMaze, style_lst[curr_style], solution)
@@ -247,7 +247,8 @@ def main() -> None:
                 case _:
                     print("Unknown code")
     except KeyboardInterrupt:
-                print("\nKeyboard Interruption detected, the program will close now")
+        print("\nKeyboard Interruption detected, the program will close now")
+
 
 if __name__ == "__main__":
     main()

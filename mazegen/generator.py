@@ -41,8 +41,8 @@ class MazeGenerator:
             self.visited[pos_y][self.width - 1] = True
         self.movs: dict[str, tuple[int, int, str, int, int]] = {
             'N': (-1, 0, 'S', 0b0001, 0b0100),
-            'E': (0,  1, 'W', 0b0010, 0b1000),
-            'S': (1,  0, 'N', 0b0100, 0b0001),
+            'E': (0, 1, 'W', 0b0010, 0b1000),
+            'S': (1, 0, 'N', 0b0100, 0b0001),
             'W': (0, -1, 'E', 0b1000, 0b0010)
         }
 

@@ -30,7 +30,7 @@ def get_path(dMaze: dict[str, str | tuple[int, int]]) -> list[tuple[int, int]]:
     return (path)
 
 
-def printmaze(dict_maze: dict[str, str | tuple[int, int]], 
+def printmaze(dict_maze: dict[str, str | tuple[int, int]],
               style: dict[str, str],
               solution: bool) -> None:
     coords: list[int] = [0, 0]
@@ -60,6 +60,7 @@ def printmaze(dict_maze: dict[str, str | tuple[int, int]],
                 aux_style = Theme.SOLUTION
             elif (j == "F"):
                 aux_style += style["FORTYTWO"]
+
             print(f"{aux_style}  {Theme.RESET}", end="")
             aux_style = style["FORE"] + style["BACK"]
             if (j in "2367ABEF"):
