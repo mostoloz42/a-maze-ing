@@ -6,7 +6,7 @@ A-Maze-ing is a Python project that focuses on the generation, validation, and v
 
 The program reads the maze parameters from a text file, generates the maze using a random but reproducible process, and writes the result to an output file using a hexadecimal wall representation. Each cell of the maze is encoded with information about which walls are closed, making the structure easy to store and validate automatically. The output also includes the entry and exit coordinates, as well as the shortest path between them.
 
-In addition to the file output, the project provides a visual representation of the maze. This allows the user to see the walls, the entry and exit points, and the solution path in a more intuitive way. The visual interface can be implemented either in the terminal or with a graphical library, depending on the chosen approach.
+In addition to the file output, the project provides a visual representation of the maze. This allows the user to see the walls, the entry and exit points, and the solution path in a more intuitive way. The visual interface is implemented in the terminal.
 
 Another important part of the project is code reusability. The maze generation logic must be written in a way that can be imported and reused in future projects, which encourages clean architecture and modular design. Overall, A-Maze-ing combines algorithmic thinking, data handling, and visualization to build a complete and reusable maze generation tool.
 
@@ -29,16 +29,10 @@ git clone <repository_url>
 cd a-maze-ing
 ```
 
-Create the virtual environment and install dependencies:
+Create the virtual environment in venv folder, install dependencies and generate the package files in `dist/` directory.
 
 ```bash
 make install
-```
-
-Activate the virtual environment:
-
-```bash
-source .env/bin/activate
 ```
 
 ---
@@ -51,9 +45,10 @@ Run the maze generator using the default configuration file:
 make run
 ```
 
-Or directly with Python:
+Or directly with Python, activate virtual enviroment and run:
 
 ```bash
+source venv/bin/activate
 python3 a_maze_ing.py config.txt
 ```
 
@@ -85,28 +80,6 @@ make lint-strict
 
 ---
 
-## Running Tests
-
-Execute unit tests with pytest:
-
-```bash
-make test
-```
-
----
-
-## Building the Reusable Package
-
-Build the reusable `mazegen` package:
-
-```bash
-make package
-```
-
-Generated files will appear inside the `dist/` directory.
-
----
-
 ## Cleaning the Project
 
 Remove:
@@ -125,34 +98,28 @@ make clean
 
 # Configuration File
 
-The project uses a configuration file with the following format:
-
-```txt
-KEY=VALUE
-```
-
-Lines beginning with `#` are ignored.
+The maze generator uses a plain text configuration file where each line contains a `KEY=VALUE` pair. Lines starting with `#` are ignored as comments. Every configuration file **must** have a `.txt` extension.
 
 ---
 
 ## Mandatory Configuration Keys
 
-| Key | Description | Example |
-|---|---|---|
-| WIDTH | Maze width | WIDTH=20 |
-| HEIGHT | Maze height | HEIGHT=15 |
-| ENTRY | Entry coordinates | ENTRY=0,0 |
-| EXIT | Exit coordinates | EXIT=19,14 |
-| OUTPUT_FILE | Output filename | OUTPUT_FILE=maze.txt |
-| PERFECT | Enable perfect maze generation | PERFECT=True |
+| Key | Description | Example | Notes |
+|---|---|---|---|
+| WIDTH | Width of the maze in number of cells | WIDTH=15 | Must be a positive integer |
+| HEIGHT | Height of the maze in number of cells | HEIGHT=15 | Must be a positive integer |
+| ENTRY | Coordinates of the maze entry | ENTRY=0,0 | Format: `x,y` inside maze bounds |
+| EXIT | Coordinates of the maze exit | EXIT=14,14 | Format: `x,y` inside maze bounds, must be different from ENTRY |
+| OUTPUT_FILE | Name of the output file | OUTPUT_FILE=.mazegen/maze.txt | Must end with `.txt` |
+| PERFECT | Generate a perfect maze (single path between entry and exit) | PERFECT=False | Boolean: `False` (by default) or `True`|
 
 ---
 
 ## Optional Configuration Keys
 
-| Key | Description | Example |
-|---|---|---|
-| SEED | Random seed for reproducibility | SEED=42 |
+| Key | Description | Example | Notes |
+|---|---|---|---|
+| SEED | Random seed for reproducibility | SEED=42 | Positive integer |
 
 ---
 
@@ -311,54 +278,16 @@ Artificial Intelligence tools were used during the project for:
 - brainstorming project architecture,
 - clarifying DFS/BFS maze generation concepts,
 - reviewing README structure,
-- improving code readability and explanations.
-
-# Configuration File Structure and Format
-
-The maze generator uses a plain text configuration file where each line contains a `KEY=VALUE` pair. Lines starting with `#` are ignored as comments. Every configuration file **must** have a `.txt` extension.
+- improving code readability and optimizing code,
+- bug search.
 
 ---
-
-## Mandatory Keys
-
-| Key | Description | Example | Notes |
-|---|---|---|---|
-| WIDTH | Width of the maze in number of cells | WIDTH=15 | Must be a positive integer |
-| HEIGHT | Height of the maze in number of cells | HEIGHT=15 | Must be a positive integer |
-| ENTRY | Coordinates of the maze entry | ENTRY=0,0 | Format: `x,y` inside maze bounds |
-| EXIT | Coordinates of the maze exit | EXIT=14,14 | Format: `x,y` inside maze bounds, must be different from ENTRY |
-| OUTPUT_FILE | Name of the output file | OUTPUT_FILE=.mazegen/maze.txt | Must end with `.txt` |
-| PERFECT | Generate a perfect maze (single path between entry and exit) | PERFECT=False | Boolean: `True` or `False` |
-| ALGORITHM | Maze generation algorithm | ALGORITHM=bfs | Only `bfs` or `dfs` allowed |
-
----
-
-## Optional Keys
-
-| Key | Description | Example | Notes |
-|---|---|---|---|
-| SEED | Random seed for reproducibility | SEED=42 | Positive integer |
-
----
-
-## Example Configuration File
-
-```txt
-WIDTH=15
-HEIGHT=15
-ENTRY=0,0
-EXIT=14,14
-OUTPUT_FILE=.mazegen/maze.txt
-PERFECT=False
-ALGORITHM=bfs
-SEED=42
-```
 
 # Algorithms used 
 
 ## Maze generation
 
-The maze is generated with a MazeGenerator class using recursive backtracking, a randomized depth-first approach. Starting from one cell, it explores an unvisited neighbor, removes the wall between them, and continues until the maze is fully carved. This creates a connected maze with a natural winding structure and supports the project’s perfect-maze mode. If it is not perfect random extra walls will be removed.
+The maze is generated with a MazeGenerator class using recursive backtracking, a randomized depth-first approach. Starting from one cell, it explores an unvisited neighbor, removes the wall between them, and continues until the maze is fully carved. This creates a connected maze with a natural winding structure and supports the project’s perfect-maze mode. If it is not perfect we search and remove all dead-ends.
 
 The generator also supports an optional seed for reproducibility and inserts the 42 pattern when the board is large enough.
 
@@ -378,7 +307,7 @@ The code has been structured to maximize reusability in future projects. The key
 
 The `MazeGenerator` class is implemented in a standalone module and can be imported into other projects. This allows the maze generation logic to be reused without modification.  
 
-For example, in a **Pac-Man project**, the same maze generator can be used to create the game map, ensuring fully connected paths and valid walls. You can simply instantiate the generator with the desired size and algorithm, then call `generate_maze()` to obtain a playable maze.
+For example, in a **Pac-Man project**, the same maze generator can be used to create the game map, ensuring fully connected paths and valid walls. You can simply instantiate the generator with the desired size and algorithm, then call `generate()` and then `no_dead_ends()` to obtain a playable maze.
 
 ## Flood-Fill / Pathfinding Logic
 
@@ -394,27 +323,26 @@ By separating maze generation and pathfinding into reusable functions, both comp
 
 ## Roles of Each Team Member
 
-- **Mostoloz**: Primarily focused on the algorithmic part of the project, implementing the maze generation logic and ensuring correctness.  
-- **Javieort**: Focused on project organization, configuration management, and visual design.  
+- **Mostoloz**: Focused in solver and visual design. Ensured correctness of generator code.
+- **Javieort**: Focused on generator part, output generation, and "extra" files (Makefile, README, LICENCE, config...),
 
 Both members contributed equally to all parts of the project, collaborating closely to ensure a balanced workload and consistent quality.
 
 ## Project Planning and Progress
 
-The project was completed with a reasonable and steady progress. Core functionality was prioritized first, while bonus features were left for the final stages.  
+The project was completed with a reasonable and steady progress.
 
 **Bonus examples implemented:**  
 
-- Creation of mazes using the BFS algorithm.  
-- Added extra colors beyond the required ones for enhanced visual presentation.
+- All non-perfect mazes will perfect "braided" boards (with no dead-ends at all).
 
 ## What Worked Well and What Could Be Improved
 
-- The collaboration between team members worked exceptionally well; tasks were divided according to strengths and handled efficiently.  
-- No significant issues or blockers were encountered during development.  
+- Communication was mainly by chat (sometimes in person), one works in the mornings, the other in the afternoons and weekends. Not perfect but easy to manage.
+- No significant issues or blockers were encountered during development. There were bugs but were solved with some collaboration. 
 - Future improvements could include adding more interactive features or additional maze generation algorithms.
 
 ## Tools and Support
 
-- Our strong teamwork and complementary skills were essential in maintaining productivity and project quality.  
-- Peer support and validation were also valuable, ensuring our work was correct and aligned with project expectations.  
+- One member used vscode and the other vim.
+- Google AI was used as said.

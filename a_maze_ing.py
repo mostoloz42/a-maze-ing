@@ -145,7 +145,9 @@ def validate(content: dict[str, str]) -> tuple[int, int, tuple[int, int],
 
 
 def save_to_file(filename: str, matrix: list[list[int]], entry_yx: tuple[int,
-                 int], exit_yx: tuple[int, int]) -> None:
+                 int], exit_yx: tuple[int, int]) -> dict[str, 
+                                                         str | tuple[int,
+                                                                     int]]:
     """Write the maze data to a text file in the required output format.
 
     The file contains the hex grid, then an empty line, then the entry
@@ -160,9 +162,9 @@ def save_to_file(filename: str, matrix: list[list[int]], entry_yx: tuple[int,
         path: Shortest path directions, e.g. "SSEENW...".
 
     Returns:
-        A success message string if the file was saved correctly.
+        A dictionary containing all the info needed to print the maze.
     """
-    solution: tuple[bool, str, list[tuple[int, int]]]
+    solution: tuple[bool, str]
     all_lines: list[str] = []
     for line in matrix:
         hex_numbers: list[str] = []
@@ -182,7 +184,6 @@ def save_to_file(filename: str, matrix: list[list[int]], entry_yx: tuple[int,
             solution = maze_solver(matrix, entry_yx, exit_yx)
             if (not solution[0]):
                 print("Couldn't find a solution")
-                solution[1] = ""
             f.write(f"{solution[1]}")
 
             dict_output: dict[str, str | tuple[int, int]] = {}
@@ -212,7 +213,7 @@ def main() -> None:
 
     (width, height, entry_yx, exit_yx, output_filename, perfect, seed
      ) = validate(load_config())
-    style_lst: list[str] = [
+    style_lst: list[dict[str, str]] = [
         (Theme.ORIGINAL), (Theme.RED), (Theme.ORANGE),
         (Theme.YELLOW), (Theme.BLUE), (Theme.NEGATIVE)
     ]

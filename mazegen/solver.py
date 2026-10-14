@@ -20,69 +20,54 @@ def extract_paths(bin_value: int) -> list[str]:
     return paths
 
 
-def move(coord: list[int], dir: str) -> list[int]:
+def move(coord: tuple[int, int], dir: str) -> tuple[int, int]:
     match dir:
         case "N":
-            return ([coord[0] - 1, coord[1]])
+            return ((coord[0] - 1, coord[1]))
         case "W":
-            return ([coord[0], coord[1] - 1])
+            return ((coord[0], coord[1] - 1))
         case "S":
-            return ([coord[0] + 1, coord[1]])
+            return ((coord[0] + 1, coord[1]))
         case "E":
-            return ([coord[0], coord[1] + 1])
+            return ((coord[0], coord[1] + 1))
         case _:
             print("Unknown direction")
             return (coord)
 
 
 def maze_solver(matrix: list[list[int]], entry_yx: tuple[int, int],
-                exit_yx: tuple[int, int],
-                visited: list[tuple[int, int]] = list(),
-                path: str = "") -> tuple[bool, str,
-                                                   list[tuple[int, int]]]:
-    solved: tuple[bool, str, list[tuple[int, int]]] = (False, "", visited)
+                exit_yx: tuple[int, int]) -> tuple[bool, str]:
+    """ Solves the maze it gets and then returns a tuple containing whether it
+        managed to find a solution and the directions you need to take from
+        the entry point to get to the exit
+
+        Args:
+            matrix: the maze to solve, received as a list of integers ranging
+                    from 0 to 15
+            entry_yx: entry point of the maze
+            exit_yx: exit point of the maze
+
+        Returns:
+            A tuple containing if the maze can be solved and the solution as a string
+             of directions represented as cardinal points
+        """
+    
+    visited: list[tuple[int, int]] = cast(list[tuple[int, int]],
+                                          list((entry_yx)))
+    queue: list[tuple[str, tuple[int, int]]] = list()
 
     if (matrix[entry_yx[0]][entry_yx[1]] == 15):
         print("Couldn't find path to exit")
-        return (False, path, visited)
-    if (entry_yx == exit_yx):
-        return (True, path, visited)
+        return (False, "")
 
-    curr_coord_yx: list[int] = cast(list[int], list(entry_yx))
-    visited.append(entry_yx)
-    while (curr_coord_yx != cast(list[int], list(exit_yx))):
-        if (solved[0]):
-            break
-        bin_value: int = int(f"{matrix[curr_coord_yx[0]][curr_coord_yx[1]]:b}")
+    queue.append(("", entry_yx))
+    for i in queue:
+        visited.append(i[1])
+        if (i[1] == exit_yx):
+            return (True, i[0])
+        bin_value: int = int(f"{matrix[i[1][0]][i[1][1]]:b}")
         avl_dirs: list[str] = extract_paths(bin_value)
         for j in avl_dirs:
-            if (cast(tuple[int, int],
-                     tuple(move(curr_coord_yx, j)) in visited)):
-                avl_dirs.remove(j)
-        print (avl_dirs)
-        if len(avl_dirs) > 1:
-            for i in avl_dirs:
-                print(curr_coord_yx)
-                print ("recursion, yendo hacia", i)
-                if (cast(tuple[int, int],
-                         tuple(move(curr_coord_yx,
-                                    i)) in visited)):
-                    avl_dirs.remove(i)
-                else:
-                    solved = maze_solver(matrix,
-                                         cast(tuple[int, int],
-                                              tuple(move(curr_coord_yx, i))),
-                                         exit_yx, visited)
-                    if (not solved[0]):
-                        print("removing", i)
-                        avl_dirs.remove(i)
-                        visited = solved[2]
-                    else:
-                        path += i + solved[1]
-                        return (True, path, visited)
-        elif len(avl_dirs) == 0:
-            return (False, "", visited)
-        curr_coord_yx = move(curr_coord_yx, avl_dirs[0])
-        visited.append(cast(tuple[int, int], tuple(curr_coord_yx)))
-        path += avl_dirs[0]
-    return(True, path, visited)
+            if (move(i[1], j) not in visited):
+                queue.append((i[0] + j, move(i[1], j)))
+    return ((False, ""))
