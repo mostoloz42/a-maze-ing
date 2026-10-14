@@ -145,7 +145,7 @@ def validate(content: dict[str, str]) -> tuple[int, int, tuple[int, int],
 
 
 def save_to_file(filename: str, matrix: list[list[int]], entry_yx: tuple[int,
-                 int], exit_yx: tuple[int, int]) -> dict[str, 
+                 int], exit_yx: tuple[int, int]) -> dict[str,
                                                          str | tuple[int,
                                                                      int]]:
     """Write the maze data to a text file in the required output format.

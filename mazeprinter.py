@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
 
-# todavia no sabemos muy bien en que formato vamos a recibir la matriz
-# de momento lo voy a hacer como si recibieramos el laberinto en hexadecimal
-# (como el maze prueba)
-
 from color_helper import Theme
 from typing import cast
 from time import sleep
 
 
 def get_path(dMaze: dict[str, str | tuple[int, int]]) -> list[tuple[int, int]]:
+    """ Calculates which coordinates of the maze are part of the solution
+
+        Args:
+            dMaze: A dictionary containing the maze, the entry coordinates,
+            the exit coordinates and the directions from the solution path
+
+        Returns:
+            A list of the coordinates which are part of the solution
+    """
+
     if (isinstance(dMaze["PATH"], str)):
         dir_list: list[str] = list(dMaze["PATH"])
     path: list[tuple[int, int]] = list()
@@ -34,6 +40,16 @@ def get_path(dMaze: dict[str, str | tuple[int, int]]) -> list[tuple[int, int]]:
 def printmaze(dict_maze: dict[str, str | tuple[int, int]],
               style: dict[str, str],
               solution: bool) -> None:
+    """ Prints the maze it receives by checking the hex values from the maze
+        output file
+
+        Args:
+            dict_maze: A dictionary containing the maze, the entry coordinates,
+            the exit coordinates and the directions from the solution path
+            style: in which colors we need to print the maze
+            solution: a boolean representing whether the solution needs to be
+            shown or not
+    """
     coords: list[int] = [0, 0]
 
     if (isinstance(dict_maze["MAZE"], str)):

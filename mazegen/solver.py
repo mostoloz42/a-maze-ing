@@ -2,6 +2,17 @@ from typing import cast
 
 
 def extract_paths(bin_value: int) -> list[str]:
+    """ Extracts the paths not blocked by walls based on the binary value in
+        the coordinates in the maze matrix
+
+        Args:
+            bin_value: the binary value of the maze matrix in the coordinates
+            where the solver is
+
+        Returns:
+            A list of strings representing which cardinal directions are not
+            blocked by walls
+    """
     paths: list[str] = list()
     div: int = 1000
     while (div > 0):
@@ -21,6 +32,16 @@ def extract_paths(bin_value: int) -> list[str]:
 
 
 def move(coord: tuple[int, int], dir: str) -> tuple[int, int]:
+    """ Modifies the coordinates it receives based on the direction we want
+        to go to
+
+        Args:
+            coord: the current coordinates
+            dir: where we want to move (W|S|E|N)
+
+        Returns:
+            The new coordinates where the solver needs to be
+    """
     match dir:
         case "N":
             return ((coord[0] - 1, coord[1]))
@@ -48,10 +69,9 @@ def maze_solver(matrix: list[list[int]], entry_yx: tuple[int, int],
             exit_yx: exit point of the maze
 
         Returns:
-            A tuple containing if the maze can be solved and the solution as a string
-             of directions represented as cardinal points
-        """
-    
+            A tuple containing if the maze can be solved and the solution path
+            as a string of directions represented as cardinal points
+    """
     visited: list[tuple[int, int]] = cast(list[tuple[int, int]],
                                           list((entry_yx)))
     queue: list[tuple[str, tuple[int, int]]] = list()
