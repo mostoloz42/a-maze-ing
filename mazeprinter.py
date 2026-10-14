@@ -58,7 +58,7 @@ def printmaze(dict_maze: dict[str, str | tuple[int, int]],
 
     for i in range(len(matrix_list[0]) * 2 + 1):
         print(f"{style["FORE"]}██", end="", flush=True)
-        sleep(0.001)
+        sleep(0.003)
     print(Theme.RESET)
 
     for line in (matrix_list):
@@ -66,7 +66,7 @@ def printmaze(dict_maze: dict[str, str | tuple[int, int]],
         if (line == ""):
             return
         print(f"{style["FORE"]}██{Theme.RESET}", end="", flush=True)
-        sleep(0.001)
+        sleep(0.003)
         aux_style: str = style["FORE"] + style["BACK"]
         for j in line_list:
             coord_tuple: tuple[int, int] = cast(tuple[int, int], tuple(coords))
@@ -79,28 +79,28 @@ def printmaze(dict_maze: dict[str, str | tuple[int, int]],
             elif (j == "F"):
                 aux_style += style["FORTYTWO"]
             print(f"{aux_style}  ", end="", flush=True)
-            sleep(0.001)
+            sleep(0.003)
             aux_style = style["FORE"] + style["BACK"]
             if (j in "2367ABEF"):
                 print(f"{aux_style}██", end="", flush=True)
-                sleep(0.001)
+                sleep(0.003)
             else:
                 if (solution is True and tuple(coords) in path
                         and tuple([coords[0] + 1, coords[1]]) in path):
                     aux_style = Theme.SOLUTION
                 print(f"{aux_style}  ", end="", flush=True)
-                sleep(0.001)
+                sleep(0.003)
                 aux_style = style["FORE"] + style["BACK"]
             coords[0] += 1
         coords[0] = 0
         print(Theme.RESET)
 
         print(f"{aux_style}██", end="", flush=True)
-        sleep(0.001)
+        sleep(0.003)
         for k in line_list:
             if (k in "4567CDEF"):
                 print(f"{aux_style}██", end="", flush=True)
-                sleep(0.001)
+                sleep(0.003)
             else:
                 if (solution is True and tuple(coords) in path
                         and tuple([coords[0], coords[1] + 1]) in path):
@@ -108,7 +108,7 @@ def printmaze(dict_maze: dict[str, str | tuple[int, int]],
                 print(f"{aux_style}  ", end="", flush=True)
                 aux_style = style["FORE"] + style["BACK"]
             print(f"{aux_style}██", end="", flush=True)
-            sleep(0.001)
+            sleep(0.003)
             coords[0] += 1
         print(Theme.RESET)
         coords[0] = 0

@@ -79,15 +79,15 @@ def maze_solver(matrix: list[list[int]], entry_yx: tuple[int, int],
     if (matrix[entry_yx[0]][entry_yx[1]] == 15):
         print("Couldn't find path to exit")
         return (False, "")
-
     queue.append(("", entry_yx))
-    for i in queue:
-        visited.append(i[1])
-        if (i[1] == exit_yx):
-            return (True, i[0])
-        bin_value: int = int(f"{matrix[i[1][0]][i[1][1]]:b}")
+    while (len(queue) > 0):
+        visited.append(queue[0][1])
+        if (queue[0][1] == exit_yx):
+            return (True, queue[0][0])
+        bin_value: int = int(f"{matrix[queue[0][1][0]][queue[0][1][1]]:b}")
         avl_dirs: list[str] = extract_paths(bin_value)
-        for j in avl_dirs:
-            if (move(i[1], j) not in visited):
-                queue.append((i[0] + j, move(i[1], j)))
+        for dir in avl_dirs:
+            if (move(queue[0][1], dir) not in visited):
+                queue.append((queue[0][0] + dir, move(queue[0][1], dir)))
+        queue.pop(0)
     return ((False, ""))
