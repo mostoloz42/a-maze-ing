@@ -1,6 +1,7 @@
 #! /usr/bin/env python3
 
 import random
+import sys
 
 
 class MazeGenerator:
@@ -71,8 +72,8 @@ class MazeGenerator:
         Returns:
             A text saying if the 42 pattern have been generated or not.
 
-        Raises:
-            ValueError: If entry or exit points are inside 42 pattern
+        Exit with error:
+            If entry or exit points are inside 42 pattern
 
         """
 
@@ -81,6 +82,8 @@ class MazeGenerator:
         if self.width < 11 or self.height < 9:
             return ("Error: 42 pattern will be omitted since the maze is "
                     "not big enough for it")
+        else:
+            print()
         pattern = [
             [1, 0, 0, 0, 1, 1, 1],
             [1, 0, 0, 0, 0, 0, 1],
@@ -102,11 +105,13 @@ class MazeGenerator:
                     pos_y = start_y + pattern_y
                     pos_x = start_x + pattern_x
                     if (pos_y, pos_x) == sentinel_entry_yx:
-                        raise ValueError("Error: ENTRY coordinates cannot be "
-                                         "inside the central 42 pattern.")
+                        print("Error: ENTRY coordinates cannot be inside the "
+                              "central 42 pattern.", file=sys.stderr)
+                        sys.exit(1)
                     if (pos_y, pos_x) == sentinel_exit_yx:
-                        raise ValueError("Error: EXIT coordinates cannot be "
-                                         "inside the central 42 pattern.")
+                        print("Error: EXIT coordinates cannot be inside the "
+                              "central 42 pattern.", file=sys.stderr)
+                        sys.exit(1)
                     self.visited[pos_y][pos_x] = True
         return ("42 pattern added correctly")
 

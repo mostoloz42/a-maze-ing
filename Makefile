@@ -22,7 +22,7 @@ debug:
 	$(VENV_PYTHON) -m pdb $(MAIN) $(CONFIG)
 
 clean:
-	rm -rf __pycache__ $(PACKAGE_DIR)/__pycache__ .mypy_cache dist build *.egg-info $(VENV)
+	rm -rf __pycache__ $(PACKAGE_DIR)/__pycache__ .mypy_cache ${PACKAGE_DIR}/.mypy_cache dist build *.egg-info $(VENV)
 
 lint:
 	$(VENV_PYTHON) -m flake8 $(MAIN) $(PACKAGE_DIR)

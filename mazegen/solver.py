@@ -56,7 +56,7 @@ def move(coord: tuple[int, int], dir: str) -> tuple[int, int]:
             return (coord)
 
 
-def maze_solver(matrix: list[list[int]], entry_yx: tuple[int, int],
+def MazeSolver(matrix: list[list[int]], entry_yx: tuple[int, int],
                 exit_yx: tuple[int, int]) -> tuple[bool, str]:
     """ Solves the maze it gets and then returns a tuple containing whether it
         managed to find a solution and the directions you need to take from
