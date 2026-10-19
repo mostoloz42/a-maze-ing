@@ -146,7 +146,7 @@ When the program is running, the following menu is available:
 1. Re-generate a new maze
 2. Show path from entry to exit
 3. Rotate maze colors
-4. Quit
+[Any other key]. Quit
 ```
 
 ---
@@ -287,13 +287,13 @@ Artificial Intelligence tools were used during the project for:
 
 ## Maze generation
 
-The maze is generated with a MazeGenerator class using recursive backtracking, a randomized depth-first approach. Starting from one cell, it explores an unvisited neighbor, removes the wall between them, and continues until the maze is fully carved. This creates a connected maze with a natural winding structure and supports the project’s perfect-maze mode. If it is not perfect we search and remove all dead-ends.
+The maze is generated with a MazeGenerator class using recursive backtracking, a randomized depth-first approach (DFS). Starting from one cell, it explores an unvisited neighbor, removes the wall between them, and continues until the maze is fully carved. This creates a connected maze with a natural winding structure and supports the project’s perfect-maze mode. If it is not perfect we search and remove all dead-ends.
 
 The generator also supports an optional seed for reproducibility and inserts the 42 pattern when the board is large enough.
 
 ## Pathfinding
 
-The shortest path from the entry to the exit is found with breadth-first search in solver.py. Unlike the depth-first generation step, breadth-first search explores the maze level by level, which guarantees the first time it reaches the exit is through the shortest valid path.
+The shortest path from the entry to the exit is found with breadth-first search (BFS) in solver.py. Unlike the depth-first generation step, breadth-first search explores the maze level by level, which guarantees the first time it reaches the exit is through the shortest valid path.
 
 ## Why this algorithm
 
@@ -330,11 +330,53 @@ Both members contributed equally to all parts of the project, collaborating clos
 
 ## Project Planning and Progress
 
-The project was completed with a reasonable and steady progress.
+The project was completed quicker than expected after doing a planning for 3 weeks of work.
+
+### Planning 
+*(Some of the work was already done by javieort while he was searching for a partner):*
+
+#### 1. Configuration + validation (15 h total - 7h remaining)
+- [x] Understand the project requirements and format
+- [x] Input parsing and configuration
+- [ ] Validations and error handling
+- [ ] Edge cases
+#### 2. Model + generation (40h total - 20h remaining)
+- [x] Cell design, N/S/E/W walls, and visited status
+- [x] Maze structure
+- [x] Pattern 42 layout
+- [x] Directions
+- [x] Understand and implement the DFS algorithm
+- [ ] Convert from perfect to imperfect maze
+- [ ] Hexadecimal output
+- [ ] Tests and visualization to verify generation
+#### 3. Maze solving (20h total)
+- [ ] Understand and implement BFS
+- [ ] Path reconstruction
+- [ ] Tests
+#### 4. Representation + output (25h total)
+- [ ] Hexadecimal output + coordinates and route
+- [ ] Drawing walls, cells, and the route
+- [ ] Tests
+#### 5. Integration + final review (30h total)
+- [ ] Integrate all modules
+- [ ] Interaction bugs
+- [ ] Edge cases
+- [ ] Comprehensive testing
+- [ ] Review project requirements
+- [ ] Refactoring
+- [ ] Preparation for evaluation
+
+#### Summary Estimates
+* **Total estimated time:** `~130 hours`
+* **Remaining time:** `102 hours` (for 2 people, working 4 hours a day)
+* **Estimated duration:** `13 working days` --> `2 weeks and 3 days` (17 calendar days)
+
+***
 
 **Bonus examples implemented:**  
 
 - All non-perfect mazes will perfect "braided" boards (with no dead-ends at all).
+- We added some simple animation at maze and solution painting, mantaining the place of the maze in the scren altought we uses ansi painting and no graphic libraries.
 
 ## What Worked Well and What Could Be Improved
 

@@ -2,8 +2,10 @@ from typing import cast
 
 
 def extract_paths(bin_value: int) -> list[str]:
-    """ Extracts the paths not blocked by walls based on the binary value in
-        the coordinates in the maze matrix
+    """ Extracts the paths not blocked by walls.
+
+        It bases on the binary value in the coordinates in the maze matrix
+        to determine the paths available.
 
         Args:
             bin_value: the binary value of the maze matrix in the coordinates
@@ -33,7 +35,7 @@ def extract_paths(bin_value: int) -> list[str]:
 
 def move(coord: tuple[int, int], dir: str) -> tuple[int, int]:
     """ Modifies the coordinates it receives based on the direction we want
-        to go to
+        to go to.
 
         Args:
             coord: the current coordinates
@@ -56,11 +58,13 @@ def move(coord: tuple[int, int], dir: str) -> tuple[int, int]:
             return (coord)
 
 
-def MazeSolver(matrix: list[list[int]], entry_yx: tuple[int, int],
+def maze_solver(matrix: list[list[int]], entry_yx: tuple[int, int],
                 exit_yx: tuple[int, int]) -> tuple[bool, str]:
-    """ Solves the maze it gets and then returns a tuple containing whether it
-        managed to find a solution and the directions you need to take from
-        the entry point to get to the exit
+    """ Solves the maze from entry_yx to exit_yx.
+
+        It uses BFS agorithm to solve the maze and return a tuple containing
+        whether it managed to find a solution and the directions you need
+        to take from  the entry point to get to the exit.
 
         Args:
             matrix: the maze to solve, received as a list of integers ranging
@@ -77,6 +81,9 @@ def MazeSolver(matrix: list[list[int]], entry_yx: tuple[int, int],
     queue: list[tuple[str, tuple[int, int]]] = list()
 
     if (matrix[entry_yx[0]][entry_yx[1]] == 15):
+        print("Couldn't find path to exit")
+        return (False, "")
+    elif (matrix[exit_yx[0]][exit_yx[1]] == 15):
         print("Couldn't find path to exit")
         return (False, "")
     queue.append(("", entry_yx))

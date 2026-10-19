@@ -37,9 +37,8 @@ def get_path(dMaze: dict[str, str | tuple[int, int]]) -> list[tuple[int, int]]:
     return (path)
 
 
-def MazePrinter(dict_maze: dict[str, str | tuple[int, int]],
-              style: dict[str, str],
-              solution: bool) -> None:
+def maze_printer(dict_maze: dict[str, str | tuple[int, int]],
+                 style: dict[str, str], solution: bool) -> None:
     """ Prints the maze it receives by checking the hex values from the maze
         output file
 
@@ -57,7 +56,7 @@ def MazePrinter(dict_maze: dict[str, str | tuple[int, int]],
     path: list[tuple[int, int]] = get_path(dict_maze)
 
     speed: float = 0.002
-    if(len(matrix_list[0]) * 2 + 1 >= 90):
+    if (len(matrix_list[0]) * 2 + 1 >= 90):
         speed = 0.0005
 
     for i in range(len(matrix_list[0]) * 2 + 1):

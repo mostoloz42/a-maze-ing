@@ -49,18 +49,24 @@ class MazeGenerator:
 
     @property
     def matrix(self) -> list[list[int]]:
-        """It returns the matrix without sentinel borders.
+        """Generates the matrix without sentinel borders.
+
         Made as a property it allows to call self.matrix as
         if it were a variable transparently. Real matrix is now
-        self._matrix"""
+        self._matrix
+
+        Returns:
+            The maze matrix without sentinel borders.
+        """
         return [row[1:-1] for row in self._matrix[1:-1]]
 
     def gen_42(self, entry_yx: tuple[int, int], exit_yx: tuple[int, int]
                ) -> str:
-        """Generate a 42 pattern inside the maze if possible. Its size is 7x5
-        so first we should check if the maze size is at least 9x7, but we use
-        a sentinel border so size go to 11x7 and there are a border cells that
-        we should bear in mind.
+        """Generate a 42 pattern inside the maze if possible.
+
+        Its size is 7x5 so first we should check if the maze size is at least
+        9x7, but we use a sentinel border so size go to 11x7 and there are a
+        border cells that we should bear in mind.
 
         Also we check here if entry and exit points are painted in the place
         of the 42 pattern.
@@ -116,7 +122,14 @@ class MazeGenerator:
         return ("42 pattern added correctly")
 
     def generate(self) -> None:
+        """Aply the DFS algorithm to carve the maze destroying walls.
 
+        It follows the random movement of the algorithm, at start cell in
+        movement direction, and at end cell in opposite one. It saves the
+        path of movements and go back when no more movements are available
+        in a cell, until it founds more movements or finally the path is
+        empty so all cells have been visited.
+        """
         posx: int = 1
         posy: int = 1
         mov: str
@@ -148,9 +161,10 @@ class MazeGenerator:
                 self.visited[posy][posx] = True
 
     def no_dead_ends(self) -> None:
-        """Search and remove any dead-ends so it will make the maze imperfect
-        and will comply with all subject requirements about corners, center,
-        and (ideally) not dead-ends.
+        """Search and remove any dead-ends so it will make the maze imperfect.
+
+        With no dead-ends will comply with all subject requirements about
+        corners, center, and (ideally) not dead-ends.
 
         Start from (1,1) cell, check if it is a dead end. If so, it removes a
         wall that is not shared with border or 42 pattern (the ones with the 4

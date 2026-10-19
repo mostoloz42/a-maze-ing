@@ -3,7 +3,8 @@
 import sys
 from typing import cast
 from color_helper import Theme
-from mazegen import MazePrinter, MazeSolver, MazeGenerator
+from mazeprinter import maze_printer
+from mazegen import maze_solver, MazeGenerator
 
 
 def exit_error(message: str) -> None:
@@ -45,7 +46,7 @@ def load_config() -> dict[str, str]:
                         key, value = stripped_line.split("=", 1)
                         key = key.strip().upper()
                         if key in content:
-                            exit_error(f"Duplicate parameter '{key}' in"
+                            exit_error(f"Duplicate parameter '{key}' in "
                                        "configuration file.")
                         content[key] = value.strip()
                     else:
@@ -177,7 +178,7 @@ def save_to_file(file: str, matrix: list[list[int]], entry_yx: tuple[int, int],
             f.write(f"{entry_yx[1]},{entry_yx[0]}\n")
             f.write(f"{exit_yx[1]},{exit_yx[0]}\n")
 
-            solution = MazeSolver(matrix, entry_yx, exit_yx)
+            solution = maze_solver(matrix, entry_yx, exit_yx)
             if (not solution[0]):
                 exit_error("Couldn't find a solution")
             f.write(f"{solution[1]}")
@@ -240,7 +241,7 @@ def main() -> None:
     try:
         while True:
             print("\033[5;1H", end="", flush=True)
-            MazePrinter(dMaze, style_lst[curr_style], solution)
+            maze_printer(dMaze, style_lst[curr_style], solution)
             print("\n\n(1) Generate a new maze)   ||   (2) Toggle solution   "
                   "||   (3) Next color theme   ||   (Any other key) Exit ")
             choice = input("Choice (1 | 2 | 3 | _): ")

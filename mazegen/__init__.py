@@ -1,5 +1,4 @@
 from .generator import MazeGenerator
-from .mazeprinter import MazePrinter
-from .solver import MazeSolver
+from .solver import maze_solver
 
-__all__ = ["MazeGenerator", "MazePrinter", "MazeSolver"]
+__all__ = ["MazeGenerator", "maze_solver"]
